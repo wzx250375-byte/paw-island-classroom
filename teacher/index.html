@@ -8,10 +8,10 @@
 <section><div class=row><select id=lessons aria-label="切换课时" onchange="li=+this.value;si=0;render()"></select><input class=grow id=name aria-label="课时名称" oninput="lesson().title=this.value;save()"><button onclick="newLesson()">＋ 新课时</button><button onclick="newLesson(true)">复制课时</button><button onclick="dropLesson()">删除课时</button></div>
 <details><summary>课时备份与迁移</summary><p>草稿自动保存到当前浏览器。换电脑或清理缓存前，请先导出。导入会追加课时。</p><button onclick="backup()">导出全部课时</button> <button onclick="file.click()">导入备份</button><input hidden id=file type=file accept=".json"></details></section>
 <nav id=stages></nav>
-<div class=grid><div><section><h2>① 挑选本关单词</h2><p>从课时词库勾选，至少保留 3 个不同词条供生成干扰项。</p><div id=words></div>
+<div class=grid><div><section><h2>① 挑选本关单词</h2><p>从课时词库勾选，勾选至少 3 个词时只从所选词出题。少于 3 个时从本课词库补充干扰项。</p><div id=words></div>
 <details id=bank><summary>编辑词库 / 批量粘贴</summary><p>每行一个词，用竖线分隔英文、中文、图标。也可从表格复制三列。</p><textarea id=vocab rows=9></textarea><button class=main onclick="applyWords()">更新词库</button><p>更新词库不会改动已经生成的题目。</p></details></section>
 <section><h2>② 选择题型</h2><p>每个选词按勾选的题型各出一道题。</p><div id=types></div><br><button class=main onclick="generate()">加入当前关</button><p>图片题使用表情图标。听力调用设备语音，建议先试听。</p></section></div>
-<div><section><div class=row><input id=stageName class=grow aria-label="关卡名称" oninput="stage().name=this.value;save()"><button onclick="shiftStage(-1)">←</button><button onclick="shiftStage(1)">→</button><button onclick="dropStage()">删除关卡</button></div></section>
+<div><section><div class=row><input id=stageName placeholder="英文关卡名" class=grow aria-label="关卡名称" oninput="stage().name=this.value;save()"><input class=grow id=stageZh placeholder="中文关卡名（可选）" oninput="stage().zh=this.value;save()"><button onclick="shiftStage(-1)">←</button><button onclick="shiftStage(1)">→</button><button onclick="dropStage()">删除关卡</button></div></section>
 <section><div class=row><h2 class=grow>③ 编排题目</h2><button onclick="selectAll(true)">全选</button><button onclick="selectAll(false)">全不选</button></div><p>只发送已勾选的题目。全课按关卡顺序解锁，未选题的关卡会跳过。</p><div class=row><select id=manual class=grow aria-label="手动出题类型"></select><button class=main onclick="addQuestion()">＋ 手动出题</button></div><div id=questions></div></section></div></div>
 <footer>非官方非商业教学版 · English Quest　|　学生进度存在各自浏览器，练习链接内含答案，请勿填写个人信息。</footer></main>
 <dialog id=modal></dialog><div id=toast role=status></div>
@@ -32,7 +32,8 @@ function fromWord(k,words,i){
  if((k==='image'||k==='pic')&&!p||!typed(k)&&alt.length<2)throw Error('请补齐词库里的词义或图标，选择题需要三个不同选项。')
  return item(k,[prompt,words[i][idx],typed(k)?'':alt[i%alt.length],typed(k)?'':alt[(i+1)%alt.length],hear(k)?k==='han'?c:e:''])
 }
-let db=[{title:'第 1 课 · Animals & Fruit',words:initial,levels:[newStage(1,[fromWord('pic',initial,0),fromWord('meaning',initial,1),fromWord('word',initial,2)]),newStage(2,[fromWord('dict',initial,3),template('fill'),template('talk')])]}]
+let db=[{title:'Animals & Fruit',words:initial,levels:[newStage(1,[fromWord('pic',initial,0),fromWord('meaning',initial,1),fromWord('word',initial,2)]),newStage(2,[fromWord('dict',initial,3),template('fill'),template('talk')])]}]
+db[0].levels[0].zh='动物听力';db[0].levels[1].zh='拼写与表达'
 let li=0,si=0,timer,installPrompt
 const lesson=()=>db[li],stage=()=>lesson().levels[si],key='paw-studio-v2'
 function valid(a){return Array.isArray(a)&&a.length&&a.every(l=>typeof l.title==='string'&&Array.isArray(l.words)&&l.words.every(w=>Array.isArray(w)&&w.length===3&&w.every(x=>typeof x==='string'))&&Array.isArray(l.levels)&&l.levels.length&&l.levels.length<=24&&l.levels.every(s=>typeof s.name==='string'&&Array.isArray(s.chosen)&&Array.isArray(s.kinds)&&s.kinds.every(k=>auto.includes(k))&&Array.isArray(s.items)&&s.items.every(x=>typeof x.use==='boolean'&&Array.isArray(x.q)&&x.q.length===7&&keys.includes(x.q[4])&&x.q.every(z=>typeof z==='string'))))}
@@ -53,7 +54,7 @@ function shiftStage(n){const a=lesson().levels;if(a[si+n]){a.splice(si+n,0,a.spl
 function check(k,v,on){let a=stage()[k];stage()[k]=on?[...new Set([...a,v])]:a.filter(x=>x!==v);save()}
 function chips(arr,k){return arr.map(([v,n])=>'<label class="chip"><input type=checkbox '+(stage()[k].includes(v)?'checked':'')+' onchange="check(\''+k+'\','+(k==='chosen'?v:"'"+v+"'")+',this.checked)">'+esc(n)+'</label>').join('')}
 function render(){
- $('name').value=lesson().title;$('stageName').value=stage().name
+ $('name').value=lesson().title;$('stageName').value=stage().name;$('stageZh').value=stage().zh||''
  $('vocab').value=lesson().words.map(w=>w.join(' | ')).join('\n')
  $('words').innerHTML=chips(lesson().words.map((w,i)=>[i,w[2]+' '+w[0]+' '+w[1]]),'chosen')
  $('types').innerHTML=chips(auto.map(k=>[k,T[k][0]]),'kinds')
@@ -70,7 +71,8 @@ function applyWords(){
 function generate(){
  const s=stage()
  if(!s.chosen.length||!s.kinds.length)return notify('请先选词和题型')
- try{const list=s.chosen.flatMap(i=>s.kinds.map(k=>fromWord(k,lesson().words,i)))
+ try{const pool=s.chosen.length>=3?s.chosen.map(i=>lesson().words[i]):lesson().words
+ const list=s.chosen.flatMap((i,j)=>s.kinds.map(k=>fromWord(k,pool,s.chosen.length>=3?j:i)))
  s.items.push(...list);draw();notify('已添加 '+list.length+' 题')}catch(e){notify(e.message)}
 }
 function selectAll(val){stage().items.forEach(x=>x.use=val);draw()}
@@ -84,7 +86,7 @@ function draw(){
  const k=q[4]
  function field(j,n,m=false){let attr=' oninput="edit('+i+','+j+',this.value)"'
  return '<label>'+n+(m?'<textarea rows=2'+attr+'>'+esc(q[j])+'</textarea>':'<input '+attr+' value="'+esc(q[j])+'">')+'</label>'}
- return '<div class=card><div class=row><label class="chip grow"><input type=checkbox '+(use?'checked':'')+' onchange="stage().items['+i+'].use=this.checked;save()">'+(i+1)+'. '+T[k][0]+'</label><button onclick="move('+i+',-1)">↑</button><button onclick="move('+i+',1)">↓</button><button class=bad onclick="move('+i+',0)">移除</button></div>'+field(0,'题干',true)+(hear(k)?field(5,'朗读内容（学生不可见）')+'<button onclick="play('+i+')">▶ 试听</button>':'')+(typed(k)?field(1,'答案 · 多个可接受答案用 | 分开'):'<div class=choices>'+field(1,'正确答案')+field(2,'干扰项 1')+field(3,'干扰项 2')+'</div>')+field(6,'答错提示（选填）')+'</div>'
+ return '<div class=card><div class=row><label class="chip grow"><input type=checkbox '+(use?'checked':'')+' onchange="stage().items['+i+'].use=this.checked;save()">'+(i+1)+'. '+T[k][0]+'</label><button onclick="move('+i+',-1)">↑</button><button onclick="move('+i+',1)">↓</button><button class=bad onclick="move('+i+',0)">移除</button></div>'+field(0,'题干',true)+(hear(k)?field(5,'朗读内容（答题时不显示）')+'<button onclick="play('+i+')">▶ 试听</button>':'')+(typed(k)?field(1,'答案 · 多个可接受答案用 | 分开'):'<div class=choices>'+field(1,'正确答案')+field(2,'干扰项 1')+field(3,'干扰项 2')+'</div>')+field(6,'答错提示（选填）')+'</div>'
  }).join('')||'<p>本关还没有题目。勾选词汇自动生成，或从上方添加语法、阅读、对话等题型。</p>'
 }
 function download(url,n){let a=document.createElement('a');a.href=url;a.download=n;a.click()}
@@ -93,14 +95,14 @@ $('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text()
 function popup(html){$('modal').innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">关闭</button>'+html;$('modal').showModal()}
 async function shareLesson(single){
  try{
- const levels=(single?[stage()]:lesson().levels).map(s=>({name:s.name.trim(),q:s.items.filter(x=>x.use).map(x=>x.q.map(v=>v.trim()))})).filter(l=>l.q.length)
+ const levels=(single?[stage()]:lesson().levels).map(s=>({name:s.name.trim(),zh:s.zh||'',q:s.items.filter(x=>x.use).map(x=>x.q.map(v=>v.trim()))})).filter(l=>l.q.length)
  if(!levels.length||!lesson().title.trim())throw Error('请填写课时名称并选题')
  for(const l of levels)l.q.forEach((q,i)=>{if(!l.name||!q[0]||!q[1]||hear(q[4])&&!q[5]||typed(q[4])&&!q[1].split('|').some(x=>x.trim())||!typed(q[4])&&(!q[2]||!q[3]||new Set(q.slice(1,4)).size!==3))throw Error((l.name||'未命名关卡')+' 的第 '+(i+1)+' 道已选题不完整或选项重复')})
  const data=new TextEncoder().encode(JSON.stringify({uid:Date.now().toString(36),title:lesson().title,levels}))
  if(data.length>104000)throw Error('题目过多，请分关发送')
  let bytes=data,pre=''
  if(window.CompressionStream){let zipped=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());if(zipped.length<data.length){bytes=zipped;pre='z.'}}
- const url=new URL('../?v=study2',location.href).href+'#'+pre+btoa(Array.from(bytes,x=>String.fromCharCode(x)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+ const url=new URL('../?v=study3',location.href).href+'#'+pre+btoa(Array.from(bytes,x=>String.fromCharCode(x)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
  if(url.length>1900)throw Error('微信链接过长，请减少勾选题目或只发当前关。')
  popup('<h2>微信作业 · '+levels.length+' 关</h2><p>学生点宝箱或 Quiz 开始。每次生成新链接，旧链接保留原题。链接含答案，仅用于练习。</p><input readonly id=link><div class=row><button class=main id=copy>复制链接</button><a id=preview target=_blank rel=noopener>试玩</a></div><small id=result></small><canvas id=code></canvas><button id=qrSave>保存二维码</button>')
  $('link').value=url;$('preview').href=url
@@ -112,6 +114,7 @@ async function shareLesson(single){
  $('qrSave').onclick=()=>download(c.toDataURL(),'Paw-Quest.png')
  }catch(e){notify(e.message)}
 }
+if(location.search.includes('desktop'))history.replaceState(null,'','./')
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e})
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;return}
  popup('<h2>安装到桌面</h2><p>电脑用 Chrome 或 Edge 打开本页，在地址栏右边点击安装图标，或从浏览器菜单选择“将此网站安装为应用”。</p><p>iPhone 或 iPad 用 Safari 打开，点分享 → 添加到主屏幕。安卓用 Chrome 菜单中的安装应用。</p><p>在微信里请先选择在浏览器打开。无需安装也能直接使用教师端。</p>')}
