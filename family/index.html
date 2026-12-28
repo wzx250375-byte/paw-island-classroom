@@ -1,0 +1,49 @@
+<!doctype html><html lang=zh-CN><link rel="manifest" href="./manifest.webmanifest"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>爪爪岛 · 成长手册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui;color:#234c49;background:#e5f5ed}main{max-width:600px;margin:auto;padding:18px}header,section{background:white;padding:20px;border-radius:22px;margin:12px 0;box-shadow:0 4px #21493715}header{color:white;background:linear-gradient(#05373555,#063432ee),url(../island.webp) center/cover;padding-top:70px}
+h1,h2,p{margin:6px 0}h2{font-size:19px}small{opacity:.84}progress{width:100%;accent-color:#ebaa36}a,button{display:inline-block;background:#11766b;color:white;padding:12px 17px;border-radius:18px;font:bold 16px system-ui;border:none;text-decoration:none;margin:6px 4px 0 0}header a{color:#633911;background:#ffce62}textarea{width:100%;padding:8px;resize:vertical}#words{color:#107c69;font-weight:700;overflow-wrap:anywhere}
+</style><main id=app></main>
+<script>
+const app=document.querySelector('main'),raw=location.hash.slice(1)
+function part(tag,txt){let s=document.createElement(tag);s.textContent=txt;app.append(s);return s}
+function decode(x){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.split('.')[1]),c=>c.charCodeAt(0))))}
+function render(code){
+ app.replaceChildren()
+ try{
+ if(code.startsWith('TEAM.')){
+ const [n,score,goal,cheer]=decode(code)
+ if(![n,score,goal,cheer].every(Number.isSafeInteger)||goal<1)throw Error()
+ part('header','PAW ISLAND　/　CLASS QUEST').insertAdjacentHTML('beforeend','<h1>🌊 班级灯塔</h1>'+n+' 位小岛主 · ⭐ '+score+' / '+goal+'<progress max="'+goal+'" value="'+score+'"></progress>')
+ part('section',['Great teamwork! 合作愉快！','Keep going! 我们一起加油！','Well done! 给全班一个大大的赞！'][cheer])
+ if(score>=goal){
+ const b=part('button','🗼 领取灯塔 · 装饰我的庭院')
+ b.onclick=()=>{const k='adventure'+(localStorage.getItem('paw-current')||''),a=JSON.parse(localStorage.getItem(k));if(!a)return b.textContent='先在此浏览器进入小岛再来领取';a.trophy=true;localStorage.setItem(k,JSON.stringify(a));b.textContent='✓ 已送达 '+(JSON.parse(localStorage.getItem('paw-players'))?.[localStorage.getItem('paw-current')||'']||'Pip')+' · 重新进入游戏查看'}
+ }else part('section','继续闯关，再把最新进度码发给老师！')
+ part('p','先在游戏切换到自己的岛主，再领取。可在班群为小伙伴加油。')
+ const c=part('button','复制加油话给同学');c.onclick=async()=>{let msg='We got '+score+' stars! Keep going! ⭐';try{await navigator.clipboard.writeText(msg);c.textContent='已复制，请粘贴到班群'}catch{c.textContent=msg}}
+ part('a','进入小岛').href='../';return
+ }
+ if(!code.startsWith('PAW1.'))throw Error()
+ const r=decode(code)
+ if(!Number.isInteger(r.done)||!Number.isInteger(r.total))throw Error()
+ part('header','PAW ISLAND　/　家长手册').insertAdjacentHTML('beforeend','<h1></h1>')
+ document.querySelector('h1').textContent=r.name+' 的成长记录'
+ part('small',new Date(r.time).toLocaleString()+' · 孩子分享的快照，非实时成绩')
+ part('h2',r.title+' · 已过 '+r.done+' / '+r.total+' 关')
+ const bar=part('progress','');bar.max=r.total;bar.value=r.done
+ r.stages?.forEach((s,i)=>part('p',(i<r.done?'✅ ':i===r.done?'👣 ':'🔒 ')+s))
+ part('h2','累计练习 · 本机岛主')
+ part('section','已完成 '+r.hits+' 次练习，树洞待复习 '+r.review+' 题，复习积分 '+r.points+'。口语及自拼自评共独立尝试 '+r.solo+' 次，借助示范 '+r.help+' 次，暂缓 '+r.later+' 次。')
+ if(r.words?.length){part('h2','近期独立练习内容');part('section',r.words.join(' · ')).id='words'}
+ r.history?.forEach(x=>part('p',x.title+'　'+x.done+' / '+x.total))
+ part('h2','今天陪孩子练两分钟')
+ part('section',r.help||r.later?'先让孩子选一道树洞题，听一遍示范，再一起慢慢说。愿意开口就值得鼓励。':'让孩子介绍一下最喜欢的宠物，再从本课挑一个词，试试不看提示说出来。')
+ part('small','请勿公开转发。想查看新进度，请孩子重新分享家长链接。')
+ }catch{
+ app.replaceChildren();part('header','PAW ISLAND　/　家长端');part('h2','查看孩子的成长记录')
+ part('section','在孩子的游戏中点 My Island → Family → Open report，或在这里粘贴孩子私发的家长链接。')
+ const a=part('textarea','');part('button','打开报告').onclick=()=>render(a.value.trim().split('#').at(-1))
+ }
+}
+window.onhashchange=()=>location.reload();render(raw)
+</script></html>

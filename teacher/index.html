@@ -3,13 +3,21 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#183f3c;background:#f8f6ec;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1100px;margin:auto;padding:20px}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}header img{width:48px;border-radius:16px}b{font-size:18px}small,p{color:#59736f}p{margin:7px 0 15px}.grow{flex:1;min-width:110px}.hero{border-radius:25px;padding:32px;background:linear-gradient(90deg,#06403dfc,#0b4440bc 41%,#11342c10 85%),url(../island.webp) center 55%/cover;color:white;box-shadow:0 5px #dacaae55}.hero p{color:#fef3cc;margin:4px 0 18px}.hero small{color:#ffdc80;letter-spacing:3px;font-weight:bold}h1{font-size:28px;margin:6px 0;overflow-wrap:anywhere}h2{font-size:18px;margin:0}button,a,select,input,textarea{font:inherit;border:1px solid #cddfd6;border-radius:12px;color:inherit;background:white;padding:10px 13px;max-width:100%;min-width:0}button,a{font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}button:hover,a:hover{border-color:#108873;filter:brightness(.96)}button:disabled{opacity:.4;cursor:default}input,textarea{width:100%}textarea{resize:vertical}input:focus,textarea:focus{outline:2px solid #64c7ae}.on,.main{background:#12665e;color:white;border-color:#12665e}.gold{background:#ffd164;color:#573718;border:1px solid #ffcf63;box-shadow:0 3px #d79032}.hero button+button{color:#174940}section,dialog{background:#fffefa;border:1px solid #e7e4d6;border-radius:20px;padding:21px;margin:16px 0;box-shadow:0 4px 0 #e7e3d580}dialog{margin:auto;width:min(520px,95vw);color:inherit;max-height:92vh}dialog::backdrop{background:#092b31a8}nav{margin:18px 0}.grid{display:grid;grid-template-columns:320px 1fr;gap:18px}.grid>div{min-width:0}.grid section:first-child{margin-top:0}.chip{display:inline-flex;align-items:center;gap:6px;background:#f0f5f0;border-radius:12px;padding:8px 10px;margin:3px 4px 3px 0;cursor:pointer}.chip:has(:checked){background:#d6f3e6;color:#075f52}input[type=checkbox]{width:17px;height:17px;accent-color:#137568}.card{padding:16px 0;border-top:1px dashed #d7daca;margin-top:14px}.card:last-child{padding-bottom:0}label{font-size:14px;display:block;margin:8px 0;color:#45645e}label input,label textarea{margin-top:4px;color:#173f3b;font-size:16px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choices label:first-child input{background:#edfbef}summary{cursor:pointer;font-weight:bold;margin:12px 0}.bad{color:#a14125}#status{font-size:13px}#code{display:block;max-width:100%;width:330px;margin:auto}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#193c39;color:white;border-radius:14px;padding:12px 20px;z-index:4;min-width:230px;text-align:center}#toast:empty,[hidden]{display:none!important}footer{font-size:13px;color:#62736f;padding:12px 0} @media(max-width:780px){main{padding:12px}.grid{display:block}.hero{padding:22px}.hero h1{font-size:23px}section{padding:14px}.choices{grid-template-columns:1fr}.row{gap:6px}button,select{padding:9px}header b{font-size:16px}#status{width:100%}.grid>div+div{margin-top:16px}}
 </style>
-<main><header><img src=paw-192.png alt=""><b class=grow>爪爪岛 · 教师端</b><span id=status></span><button id=install>安装到桌面</button></header>
+<main><header><img src=paw-192.png alt=""><b class=grow>爪爪岛 · 教师端</b><span id=status></span><button id=install>安装到桌面</button></header><section><div class=row><b class=grow>🌊 班级灯塔 · 合作闯关</b><button class=main onclick="team()">汇总进度 / 发全班</button><button onclick="tour()">新手指南</button><button onclick="sample()">试玩一整课</button></div>
+<details open><summary>教材、补充词与分层出题</summary>
+<div class=row><input id=series list=books placeholder="教材名，可自定义" onchange="lesson().series=this.value;save()"><datalist id=books><option>LOOK Starter<option>LOOK 1<option>LOOK 2<option>LOOK 3<option>Oxford Phonics World 1<option>Oxford Phonics World 2<option>Oxford Phonics World 3<option>Oxford Phonics World 4<option>Oxford Phonics World 5</datalist><input id=unit placeholder="Unit 1 · Lesson 1" onchange="lesson().unit=this.value;save()"><input id=group placeholder="班级或分组代号" onchange="lesson().group=this.value;render()"></div>
+<p>课堂补充词与教材词一起放在下方词库。可从同组其他课时取词，勾选后再生成。</p>
+<div class=row><select id=past></select><button onclick="reuse()">合并该课词库</button><button onclick="routeAll()">按课时顺序合发同组路线</button></div>
+<textarea id=brief rows=2 placeholder="勾选词后输入关键词，例如 听图、消消乐、口语、自拼、听写。每种生成一关。"></textarea>
+<div class=row><button class=main onclick="draft()">按关键词追加关卡</button><button onclick="swap()">本关换一换</button><button onclick="easy()">复制启蒙版 · 去听写拼写</button></div>
+<small>使用选定词和固定模板，换一换只重排自动题和干扰项。发布前请检查题干、选项、示范与自拼拆分，确认学生都学过。</small></details></section>
+
 <div class=hero><small>PAW ISLAND　/　TEACHER</small><h1 id=title></h1><p id=stats></p><div class=row><button class=gold onclick="shareLesson(false)">生成微信作业</button><button onclick="shareLesson(true)">只发当前关</button></div></div>
 <section style="background:#e6f5ec"><div class=row><div class=grow><b>第一次出题？先试试听音消消乐</b><p>自动新建一课，先用猫、狗、兔子练习。可直接改词，再点上方「生成微信作业」。</p></div><button class=main onclick="quick()">＋ 新建消消乐</button><button onclick="demoSound(this)">▶ 测试声音</button></div><small id=audioTest></small></section>
 <section><div class=row><select id=lessons aria-label="切换课时" onchange="li=+this.value;si=0;render()"></select><input class=grow id=name aria-label="课时名称" oninput="lesson().title=this.value;save()"><button onclick="newLesson()">＋ 新课时</button><button onclick="newLesson(true)">复制课时</button><button onclick="dropLesson()">删除课时</button></div>
 <details><summary>课时备份与迁移</summary><p>草稿自动保存到当前浏览器。换电脑或清理缓存前，请先导出。导入会追加课时。</p><button onclick="backup()">导出全部课时</button> <button onclick="file.click()">导入备份</button><input hidden id=file type=file accept=".json"></details></section>
 <nav id=stages></nav>
-<div class=grid><div><section><h2>① 挑选本关单词</h2><p>从课时词库勾选，勾选至少 3 个词时只从所选词出题。少于 3 个时从本课词库补充干扰项。</p><div id=words></div><button class=main onclick="pairSelected()">用选中词做消消乐</button><p>选 2～8 个词，合成一道配对题。</p>
+<div class=grid><div><section><h2>① 挑选本关单词</h2><p>从课时词库勾选，勾选至少 3 个词时只从所选词出题。少于 3 个时从本课词库补充干扰项。</p><div id=words></div><button class=main onclick="pairSelected()">用选中词做消消乐</button><p>选 2～15 个词，合成一道配对题。</p>
 <details id=bank><summary>编辑词库 / 批量粘贴</summary><p>每行一个词，用竖线分隔英文、中文、图标。也可从表格复制三列。</p><textarea id=vocab rows=9></textarea><button class=main onclick="applyWords()">更新词库</button><p>更新词库不会改动已经生成的题目。</p></details></section>
 <section><h2>② 选择题型</h2><p>每个选词按勾选的题型各出一道题。</p><div id=types></div><br><button class=main onclick="generate()">加入当前关</button><p>图片题使用表情图标。发送前请先试听。</p></section></div>
 <div><section><div class=row><input id=stageName placeholder="英文关卡名" class=grow aria-label="关卡名称" oninput="stage().name=this.value;save()"><input class=grow id=stageZh placeholder="中文关卡名（可选）" oninput="stage().zh=this.value;save()"><button onclick="shiftStage(-1)">←</button><button onclick="shiftStage(1)">→</button><button onclick="dropStage()">删除关卡</button></div></section>
@@ -21,13 +29,82 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;')
 const T={
  word:['听英语选单词','Listen and choose the word.'],han:['听中文选汉字','Listen and choose the Chinese characters.'],pic:['听英语选图片','Listen and choose the picture.'],meaning:['听英语选中文','Listen and choose the meaning.'],en:['英译中配对','Choose the meaning.'],zh:['中译英配对','Choose the English word.'],image:['看图选单词','Name the picture.'],dict:['听写单词','Listen and type the word.'],spell:['看中文拼单词','Spell the word.'],
  fill:['语法填空','She ___ a red kite.','has'],talk:['情景交际','How are you?','I’m fine, thanks.','It’s red.','In the park.'],order:['连词成句','Arrange the words.\nlike / I / apples','I like apples.'],listen:['听对话选答案','Where is the book?','On the desk','On the chair','In the bag','Where is my book? It is on the desk.'],read:['阅读理解','Lily has a dog. It is six.\nHow old is the dog?','Six','Two','Seven'],sound:['自然拼读','Which word rhymes with cat?','hat','car','cut'],choice:['自定义选择题','Choose the correct answer.']}
-T.pair=['听音消消乐','Audio Match'];const keys=Object.keys(T),auto=keys.slice(0,9),typed=k=>['dict','spell','fill','order'].includes(k),hear=k=>['word','han','pic','meaning','dict','listen'].includes(k)
+function tour(){
+ popup('<h2>第一课怎么发</h2><p>① 点「试玩一整课」创建示例，查看泳池、口语、自拼三关。新课时请替换词库。</p><p>② 选教材、单元、组别。勾选词，输入关键词追加关卡。可逐题改题、移除或取消勾选。自拼题请按已学字母组合手动调整分隔。</p><p>③ 生成微信作业，先试玩再发。一次合发可让孩子完成第一单元后自动进入第二单元。每次重新发链接会建立新进度。</p><p>④ 孩子在 My Island → Switch 设置昵称。Quiz 闯关，Class 复制进度码私发您，Family 私发家长报告。用同一设备和浏览器回到原链接。</p><p>⑤ 打开班级灯塔，按同一作业汇总，设置目标，发全班领取。所有记录仅在本机，勿使用真名。</p>')
+}
+function sample(){
+ const w=[initial[0],initial[1],['hat','帽子','🎩']]
+ db.push({title:'Little Explorers · 示例',words:w,levels:[newStage(1)]});li=db.length-1;si=0;stage().chosen=[0,1,2];$('brief').value='消消乐 口语 自拼';draft()
+}
+function reuse(){
+ const other=db[+$('past').value];if(!other||other===lesson()||!$('past').value)return notify('请先选择课时')
+ for(const a of other.words)if(!lesson().words.some(w=>w[0].toLowerCase()===a[0].toLowerCase()))lesson().words.push(a.slice())
+ render()
+}
+function routeAll(){
+ const g=lesson().group?.trim();if(!g)return notify('请先为要合发的课时填写相同组别')
+ const a=db.filter(l=>l.group?.trim()===g).flatMap(l=>l.levels.map(s=>({...s,name:[l.series,l.unit,l.title,s.name].filter(Boolean).join(' · '),zh:[l.unit,s.zh||s.name].filter(Boolean).join(' · ')})))
+ if(a.length>24)return notify('合发最多24关，请拆分组别')
+ if(confirm('将合发本组全部 '+a.length+' 关，请确认内容均已教过。'))shareLesson(false,a)
+}
+function easy(){newLesson(true);for(const s of lesson().levels)s.items=s.items.filter(x=>!['spell','dict'].includes(x.q[4]));lesson().group='';lesson().title+=' · 启蒙';render()}
+function draft(){
+ const b=$('brief').value,p=stage().chosen,w=p.map(j=>lesson().words[j])
+ if(!p.length)return notify('请先勾选本课词汇')
+ const types=[['pair',/消消|配对/,'Pool'],['pic',/听图|听音选图/,'Listen'],['speak',/口语|跟读/,'Speak'],['decode',/自拼|解码/,'Blend'],['dict',/听写/,'Dictation'],['meaning',/听中文|听音选中文/,'Meaning']].filter(x=>x[1].test(b))
+ if(!types.length)return notify('请输入示例中的关键词')
+ if(types.some(x=>x[0]==='pair')&&(w.length<2||w.length>15))return notify('消消乐选 2～15 个词')
+ try{
+ const a=types.map(([k,_,n])=>({...newStage(1,k==='pair'?[makePair(w)]:w.map((x,j)=>fromWord(k,w,j))),chosen:p.slice(),name:n,zh:T[k][0]}))
+ if(lesson().levels.length+a.length>24)return notify('最多24关')
+ if(!stage().items.length)lesson().levels.splice(si,1,...a)
+ else{si=lesson().levels.length;lesson().levels.push(...a)}
+ render()
+ }catch(e){notify(e.message)}
+}
+function swap(){
+ const s=stage(),w=s.chosen.map(i=>lesson().words[i])
+ if(!confirm('将打乱本关题序并更新自动选择题干扰项，手工改过的干扰项可能被替换。'))return
+ for(const {q} of s.items){
+ if(!['word','pic','meaning','image','zh','en','han'].includes(q[4]))continue
+ const idx=({han:1,pic:2,meaning:1,en:1})[q[4]]??0
+ const a=[...new Set(w.map(x=>x[idx]).filter(x=>x&&x!==q[1]))].sort(()=>Math.random()-.5)
+ if(a.length>1)[q[2],q[3]]=a
+ }
+ s.items.sort(()=>Math.random()-.5);draw()
+}
+function team(uid=''){
+ const data=JSON.parse(localStorage.getItem('paw-team')||'[]')
+ const groups=[...new Set(data.map(x=>x.uid))]
+ if(!groups.includes(uid))uid=groups.at(-1)
+ const rows=data.filter(x=>x.uid===uid),sum=rows.reduce((s,x)=>s+x.done,0)
+ popup('<h2>班级灯塔 · 每关一星</h2><p>粘贴孩子私发的进度码，可多行。相同作业和岛主只保留最新一次。仅用于合作练习，进度为学生自报。</p><textarea id=cards rows=3></textarea><button class=main id=collect>收取进度</button><p>按作业链接分组</p><select id=groups>'+groups.map(x=>'<option '+(uid===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><h3>'+esc(rows[0]?.title||'暂无作业')+' · '+rows.length+'人 · ⭐ '+sum+'</h3>'+rows.map(r=>'<p>'+esc(r.name)+'　'+r.done+'/'+r.total+' 关 · 累计口语及解码自评独立 '+r.solo+' / 提示 '+r.help+' / 暂缓 '+r.later+' · 树洞 '+r.review+'</p>').join('')+'<label>目标星数<input type=number id=target min=1 value=10></label><select id=cheer><option>合作愉快</option><option>一起加油</option><option>给全班点赞</option></select><button class=main id=publish>生成全班链接</button><textarea readonly id=post></textarea><p>仅包含人数、总星数、目标和鼓励语。达标后持链接者可领装饰。</p><button id=clear>删除本组记录</button>')
+ $('groups').onchange=e=>team(e.target.value)
+ $('collect').onclick=()=>{
+ try{
+ for(const code of $('cards').value.trim().split(/\s+/)){
+ if(!code.startsWith('PAW1.'))throw 0
+ const r=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.slice(5)),c=>c.charCodeAt(0))))
+ if(![r.done,r.total,r.time,r.solo,r.help,r.later,r.review].every(x=>Number.isSafeInteger(x)&&x>=0)||r.done>r.total||![r.title,r.name,r.uid,r.id].every(x=>typeof x==='string'))throw 0
+ uid=r.uid;const n=data.findIndex(x=>x.uid===uid&&x.id===r.id)
+ if(n<0)data.push(r);else if(r.time>=data[n].time)data[n]=r
+ }
+ localStorage.setItem('paw-team',JSON.stringify(data));team(uid)
+ }catch{alert('请粘贴完整的 PAW1. 进度码，每行一个。')}
+ }
+ $('publish').onclick=()=>{const g=+$('target').value;if(!rows.length||!Number.isSafeInteger(g)||g<1)return alert('先收取进度，再输入目标星数');$('post').value=new URL('../family/',location.href).href+'#TEAM.'+btoa(JSON.stringify([rows.length,sum,g,$('cheer').selectedIndex]));$('post').select()}
+ $('clear').onclick=()=>{if(confirm('删除本组本机记录？')){localStorage.setItem('paw-team',JSON.stringify(data.filter(x=>x.uid!==uid)));team()}}
+}
+
+T.speak=['口语自评','What is it? 🐱','cat'];T.decode=['自拼解码','c · a · t','cat'];T.pair=['听音消消乐','Audio Match'];const keys=Object.keys(T),auto=[...keys.slice(0,9),'speak','decode'],typed=k=>['dict','spell','fill','order','speak','decode'].includes(k),hear=k=>['word','han','pic','meaning','dict','listen'].includes(k)
 const initial=[['cat','猫','🐱'],['dog','狗','🐶'],['rabbit','兔子','🐰'],['apple','苹果','🍎'],['pear','梨','🍐'],['banana','香蕉','🍌']]
 const newStage=(n,items=[])=>({name:'Stage '+n,items,chosen:[],kinds:['word']})
 const item=(k,a)=>({use:true,q:[a[0],a[1]||'',a[2]||'',a[3]||'',k,a[4]||'','']})
 const template=k=>item(k,T[k].slice(1))
 function fromWord(k,words,i){
  const [e,c,p]=words[i],idx=({han:1,pic:2,meaning:1,en:1})[k]??0
+ if(k==='speak')return item(k,[p?'What is it? '+p:'Say it · '+c,e])
+ if(k==='decode')return item(k,[e.split('').join(' · '),e])
  const prompt=T[k][1]+({en:' '+e,zh:' '+c,image:' '+p,spell:' '+c}[k]||'')
  const alt=[...new Set(words.map(w=>w[idx]).filter(v=>v&&v!==words[i][idx]))]
  if((k==='image'||k==='pic')&&!p||!typed(k)&&alt.length<2)throw Error('请补齐词库里的词义或图标，选择题需要三个不同选项。')
@@ -55,6 +132,9 @@ function shiftStage(n){const a=lesson().levels;if(a[si+n]){a.splice(si+n,0,a.spl
 function check(k,v,on){let a=stage()[k];stage()[k]=on?[...new Set([...a,v])]:a.filter(x=>x!==v);save()}
 function chips(arr,k){return arr.map(([v,n])=>'<label class="chip"><input type=checkbox '+(stage()[k].includes(v)?'checked':'')+' onchange="check(\''+k+'\','+(k==='chosen'?v:"'"+v+"'")+',this.checked)">'+esc(n)+'</label>').join('')}
 function render(){
+ for(const key of ['series','unit','group'])$(key).value=lesson()[key]||''
+ $('past').innerHTML='<option value="">选择已学课时</option>'+db.map((x,i)=>i!==li&&(x.group||'')===(lesson().group||'')?'<option value="'+i+'">'+esc(x.title)+'</option>':'').join('')
+
  $('name').value=lesson().title;$('stageName').value=stage().name;$('stageZh').value=stage().zh||''
  $('vocab').value=lesson().words.map(w=>w.join(' | ')).join('\n')
  $('words').innerHTML=chips(lesson().words.map((w,i)=>[i,w[2]+' '+w[0]+' '+w[1]]),'chosen')
@@ -85,7 +165,7 @@ function play(i,alt=false){const q=stage().items[i].q;pawVoice.read(q[5],q[4]===
 function makePair(words){return item('pair',['Audio Match',words.map(w=>w[0]+' | '+w[1]).join('\n')])}
 function pairSelected(){
  const a=stage().chosen.map(j=>lesson().words[j])
- if(a.length<2||a.length>8)return notify('请勾选 2 到 8 个词')
+ if(a.length<2||a.length>15)return notify('请勾选 2 到 15 个词')
  stage().items.push(makePair(a));draw();$('questions').lastElementChild.scrollIntoView({block:'center'})
 }
 function quick(){
@@ -102,7 +182,7 @@ function audioButtons(i){return '<button onclick="play('+i+')">▶ 试听</butto
 function pairEditor(i,q){
  return '<label>一行一对，用英文竖线分隔。修改后自动保存。<textarea style="min-height:132px" oninput="edit('+i+',1,this.value)" onchange="refreshPair('+i+')">'+esc(q[1])+'</textarea></label><div id="samples'+i+'">'+samples(i)+'</div><small id="test'+i+'"></small>'
 }
-function samples(i){return stage().items[i].q[1].split('\n').slice(0,8).map((v,j)=>'<button onclick="testPair('+i+','+j+')">▶ 第 '+(j+1)+' 个</button>').join(' ')}
+function samples(i){return stage().items[i].q[1].split('\n').slice(0,15).map((v,j)=>'<button onclick="testPair('+i+','+j+')">▶ 第 '+(j+1)+' 个</button>').join(' ')}
 function refreshPair(i){$('samples'+i).innerHTML=samples(i)}
 function draw(){
  save()
@@ -110,20 +190,20 @@ function draw(){
  const k=q[4]
  function field(j,n,m=false){let attr=' oninput="edit('+i+','+j+',this.value)"'
  return '<label>'+n+(m?'<textarea rows=2'+attr+'>'+esc(q[j])+'</textarea>':'<input '+attr+' value="'+esc(q[j])+'">')+'</label>'}
- return '<div class=card><div class=row><label class="chip grow"><input type=checkbox '+(use?'checked':'')+' onchange="stage().items['+i+'].use=this.checked;save()">'+(i+1)+'. '+T[k][0]+'</label><button onclick="move('+i+',-1)">↑</button><button onclick="move('+i+',1)">↓</button><button class=bad onclick="move('+i+',0)">移除</button></div>'+(k==='pair'?pairEditor(i,q):field(0,'题干',true)+(hear(k)?field(5,'朗读内容（答题时不显示）')+audioButtons(i):'')+(typed(k)?field(1,'答案 · 多个可接受答案用 | 分开'):'<div class=choices>'+field(1,'正确答案')+field(2,'干扰项 1')+field(3,'干扰项 2')+'</div>')+field(6,'答错提示（选填）'))+'</div>'
+ return '<div class=card><div class=row><label class="chip grow"><input type=checkbox '+(use?'checked':'')+' onchange="stage().items['+i+'].use=this.checked;save()">'+(i+1)+'. '+T[k][0]+'</label><button onclick="move('+i+',-1)">↑</button><button onclick="move('+i+',1)">↓</button><button class=bad onclick="move('+i+',0)">移除</button></div>'+(k==='pair'?pairEditor(i,q):field(0,'题干',true)+(hear(k)?field(5,'朗读内容（答题时不显示）')+audioButtons(i):'')+(typed(k)?field(1,['speak','decode'].includes(k)?'完整示范读音（英文）':'答案 · 多个可接受答案用 | 分开'):'<div class=choices>'+field(1,'正确答案')+field(2,'干扰项 1')+field(3,'干扰项 2')+'</div>')+field(6,'答错提示（选填）'))+'</div>'
  }).join('')||'<p>本关还没有题目。勾选词汇自动生成，或从上方添加语法、阅读、对话等题型。</p>'
 }
 function download(url,n){let a=document.createElement('a');a.href=url;a.download=n;a.click()}
 function backup(){let u=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));download(u,'Paw-Lessons.json');setTimeout(()=>URL.revokeObjectURL(u),5000)}
 $('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw Error();li=db.length;db=db.concat(d);si=0;render()}catch{notify('请选择教师端导出的 JSON 备份')}e.target.value=''}
 function popup(html){$('modal').innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">关闭</button>'+html;$('modal').showModal()}
-async function shareLesson(single){
+async function shareLesson(single,route){
  try{
- const levels=(single?[stage()]:lesson().levels).map(s=>({name:s.name.trim(),zh:s.zh||'',q:s.items.filter(x=>x.use).map(x=>x.q.map(v=>v.trim()))})).filter(l=>l.q.length)
+ const levels=(route||(single?[stage()]:lesson().levels)).map(s=>({name:s.name.trim(),zh:s.zh||'',q:s.items.filter(x=>x.use).map(x=>x.q.map(v=>v.trim()))})).filter(l=>l.q.length)
  if(!levels.length||!lesson().title.trim())throw Error('请填写课时名称并选题')
  for(const l of levels)l.q.forEach((q,i)=>{if(q[4]==='pair'){
  const pairs=q[1].split('\n').map(v=>v.split('|').map(x=>x.trim()))
- if(!l.name||pairs.length<2||pairs.length>8||pairs.some(a=>a.length!==2||a.some(x=>!x))||[0,1].some(n=>new Set(pairs.map(a=>a[n].toLowerCase())).size!==pairs.length))throw Error('请填写关卡名及 2～8 对不重复的英文 | 中文')
+ if(!l.name||pairs.length<2||pairs.length>15||pairs.some(a=>a.length!==2||a.some(x=>!x))||[0,1].some(n=>new Set(pairs.map(a=>a[n].toLowerCase())).size!==pairs.length))throw Error('请填写关卡名及 2～15 对不重复的英文 | 中文')
  return
 }
 if(!l.name||!q[0]||!q[1]||hear(q[4])&&!q[5]||typed(q[4])&&!q[1].split('|').some(x=>x.trim())||!typed(q[4])&&(!q[2]||!q[3]||new Set(q.slice(1,4)).size!==3))throw Error((l.name||'未命名关卡')+' 的第 '+(i+1)+' 道已选题不完整或选项重复')})
@@ -131,7 +211,7 @@ if(!l.name||!q[0]||!q[1]||hear(q[4])&&!q[5]||typed(q[4])&&!q[1].split('|').some(
  if(data.length>104000)throw Error('题目过多，请分关发送')
  let bytes=data,pre=''
  if(window.CompressionStream){let zipped=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());if(zipped.length<data.length){bytes=zipped;pre='z.'}}
- const url=new URL('../?v=sound5',location.href).href+'#'+pre+btoa(Array.from(bytes,x=>String.fromCharCode(x)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+ const url=new URL('../?v=reef1',location.href).href+'#'+pre+btoa(Array.from(bytes,x=>String.fromCharCode(x)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
  if(url.length>1900)throw Error('微信链接过长，请减少勾选题目或只发当前关。')
  popup('<h2>微信作业 · '+levels.length+' 关</h2><p>学生点宝箱或 Quiz 开始。每次生成新链接，旧链接保留原题。链接含答案，仅用于练习。</p><input readonly id=link><div class=row><button class=main id=copy>复制链接</button><a id=preview target=_blank rel=noopener>试玩</a></div><small id=result></small><canvas id=code></canvas><button id=qrSave>保存二维码</button>')
  $('link').value=url;$('preview').href=url
@@ -147,7 +227,7 @@ if(location.search.includes('desktop'))history.replaceState(null,'','./')
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e})
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;return}
  popup('<h2>安装到桌面</h2><p>电脑用 Chrome 或 Edge 打开本页，在地址栏右边点击安装图标，或从浏览器菜单选择“将此网站安装为应用”。</p><p>iPhone 或 iPad 用 Safari 打开，点分享 → 添加到主屏幕。安卓用 Chrome 菜单中的安装应用。</p><p>在微信里请先选择在浏览器打开。无需安装也能直接使用教师端。</p>')}
-$('manual').innerHTML=[...keys.slice(9).filter(k=>k!=='pair'),...auto].map(k=>'<option value="'+k+'">'+T[k][0]+'</option>').join('')
+$('manual').innerHTML=[...keys.slice(9).filter(k=>k!=='pair'&&!auto.includes(k)),...auto].map(k=>'<option value="'+k+'">'+T[k][0]+'</option>').join('')
 render()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
 </script></html>

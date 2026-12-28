@@ -1,4 +1,4 @@
-const key='paw-teacher-03'
+const key='paw-teacher-04'
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','qr.js','manifest.webmanifest','paw-192.png','paw-512.png','../island.webp','../speech/voice.js'])).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{
